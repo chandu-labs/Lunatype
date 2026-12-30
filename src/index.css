@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-ink: #0B0D12;
+  --color-surface: #13161E;
+  --color-surface-raised: #1B1F2A;
+  --color-hairline: #262B38;
+  --color-moon: #F5E6A3;
+  --color-moon-bright: #FAF0C2;
+  --color-moon-muted: #C8BA7E;
+  --color-alabaster: #ECEAE2;
+  --color-slate-muted: #9BA3B4;
+}
+
+@layer base {
+  html {
+    background-color: #0B0D12;
+    color: #ECEAE2;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-variant-emoji: emoji;
+}
+
+/* Custom accessible range slider matching the lunar cream accent */
+input[type="range"].lunar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: #262B38;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].lunar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #F5E6A3;
+  border: 2px solid #0B0D12;
+  box-shadow: 0 0 0 1px rgba(245, 230, 163, 0.35);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].lunar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #FAF0C2;
+}
+
+input[type="range"].lunar-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(245, 230, 163, 0.45);
+}
+
+input[type="range"].lunar-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #F5E6A3;
+  border: 2px solid #0B0D12;
+  box-shadow: 0 0 0 1px rgba(245, 230, 163, 0.35);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].lunar-slider::-moz-range-thumb:hover {
+  transform: scale(1.12);
+  background: #FAF0C2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

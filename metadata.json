@@ -1,0 +1,6 @@
+{
+  "name": "Lunatype",
+  "description": "Convert any image into directional moon emoji art directly in your browser. Built for static hosting on GitHub Pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
