@@ -412,7 +412,7 @@ export default function App() {
           </div>
 
           <div className="border-t border-[#262B38]/60 pt-5 text-center text-xs text-[#9BA3B4]">
-            made with <span className="font-emoji" aria-hidden="true">🌙</span> by aistudio
+            Made with <span className="font-emoji" aria-hidden="true">🌙</span> by Mahathir using Google AI Studio.
           </div>
         </div>
       </footer>
