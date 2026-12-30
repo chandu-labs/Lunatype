@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Code2 } from 'lucide-react';
 import { Header } from './components/Header';
 import { MoonStage, StageMode } from './components/MoonStage';
 import { ControlsPanel } from './components/ControlsPanel';
 import { GallerySection } from './components/GallerySection';
 import { PaletteSection } from './components/PaletteSection';
-import { DeploySection } from './components/DeploySection';
 import {
   CLASSIC_CAT_GRID,
   CLASSIC_CAT_RAW,
@@ -23,6 +23,9 @@ import {
   formatGridText,
   imageToMoonGrid,
 } from './lib/moonEngine';
+
+// Replace with your public GitHub repository URL
+const SOURCE_CODE_URL = 'https://github.com/your-username/your-repo';
 
 const INITIAL_SAMPLE = SAMPLE_PRESETS[0];
 
@@ -303,7 +306,7 @@ export default function App() {
                 Images as moon phase art
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed text-[#9BA3B4] sm:text-base">
-                Convert portraits, silhouettes, and icons into crisp directional moon emoji grids—ready to paste, paint, export as PNG, or host free on GitHub Pages.
+                Convert portraits, silhouettes, and icons into crisp directional moon emoji grids—ready to paste, paint, or export as PNG.
               </p>
             </div>
 
@@ -380,20 +383,36 @@ export default function App() {
           activeBrush={activeBrush}
           onSelectBrush={handleSelectBrushFromPalette}
         />
-
-        <DeploySection />
       </main>
 
-      <footer className="border-t border-[#262B38] py-8">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 text-xs text-[#9BA3B4]">
-          <span>Lunatype · All image processing runs locally in your browser.</span>
-          <div className="flex items-center gap-6">
-            <a href="#studio" className="hover:text-[#ECEAE2] transition-colors">
-              Back to top
-            </a>
-            <a href="#deploy" className="hover:text-[#ECEAE2] transition-colors">
-              GitHub Pages guide
-            </a>
+      <footer className="border-t border-[#262B38] py-10">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="max-w-lg text-xs leading-relaxed text-[#9BA3B4]">
+              Privacy: Lunatype does not store, upload, or track any data. Your images stay on your device and are processed entirely in your browser.
+            </p>
+
+            <div className="flex items-center gap-4 shrink-0">
+              <a
+                href={SOURCE_CODE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#262B38] bg-[#13161E] px-3.5 py-2 text-xs font-medium text-[#ECEAE2] whitespace-nowrap shrink-0 transition-colors hover:border-[#F5E6A3]/60 hover:bg-[#1B1F2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5E6A3]"
+              >
+                <Code2 className="h-3.5 w-3.5 text-[#F5E6A3]" aria-hidden="true" />
+                Source Code
+              </a>
+              <a
+                href="#studio"
+                className="text-xs text-[#9BA3B4] whitespace-nowrap shrink-0 transition-colors hover:text-[#ECEAE2]"
+              >
+                Back to top
+              </a>
+            </div>
+          </div>
+
+          <div className="border-t border-[#262B38]/60 pt-5 text-center text-xs text-[#9BA3B4]">
+            made with <span className="font-emoji" aria-hidden="true">🌙</span> by aistudio
           </div>
         </div>
       </footer>

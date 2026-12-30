@@ -37,12 +37,6 @@ export function Header({ onUploadClick }: HeaderProps) {
           >
             Palette
           </a>
-          <a
-            href="#deploy"
-            className="whitespace-nowrap shrink-0 transition-colors hover:text-[#ECEAE2] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5E6A3]"
-          >
-            Deploy
-          </a>
         </nav>
 
         <div className="flex items-center shrink-0">
