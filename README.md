@@ -46,6 +46,14 @@ Available scripts:
 
 Before publishing publicly, update `SOURCE_CODE_URL` in `src/App.tsx` to point to your repository.
 
+## Deployment (Vercel)
+
+`vercel.json` is preconfigured for Vite static output (`dist/`) with SPA rewrites, immutable caching for `/assets/**`, and security headers.
+
+1. Go to **vercel.com → Add New Project** and import your GitHub repository.
+2. Vercel auto-detects the settings from `vercel.json` (Framework: **Vite**, Build: `NODE_ENV=production npm run build`, Output: `dist`).
+3. Click **Deploy**. Every push to `main` redeploys automatically, and pull requests get preview links.
+
 ## Deployment (Firebase Hosting)
 
 `firebase.json` is preconfigured to serve `dist/` with SPA rewrites and immutable caching for `/assets/**`.
@@ -66,3 +74,4 @@ The workflow at `.github/workflows/firebase-hosting.yml` runs `npm run lint` and
 NODE_ENV=production npm run build
 npx firebase-tools deploy --only hosting
 ```
+

@@ -10,7 +10,7 @@ export type MoonGlyph =
   | '🌙';
 
 export const MIN_GRID_DIM = 1;
-export const MAX_GRID_DIM = 1080;
+export const MAX_GRID_DIM = 300;
 export const DOM_GRID_CELL_LIMIT = 2500;
 export const TEXT_PREVIEW_CELL_LIMIT = 12000;
 
@@ -110,8 +110,8 @@ export const PALETTE_SETS: Record<PalettePreset, MoonGlyph[]> = {
 };
 
 export interface ConversionSettings {
-  cols: number; // 1 to 1080
-  rows: number; // 1 to 1080 (auto-synced when lockAspect is true)
+  cols: number; // 1 to 300
+  rows: number; // 1 to 300 (auto-synced when lockAspect is true)
   lockAspect: boolean;
   mode: MatchMode;
   palette: PalettePreset;
@@ -211,7 +211,7 @@ function pickSubSampleFactor(cols: number, rows: number): number {
 /**
  * Samples an HTMLImageElement onto an offscreen canvas and maps each cell to a
  * moon emoji using directional 4-strip luminance vectors, scalar brightness,
- * or Floyd–Steinberg dithering. Supports grids up to 1080 × 1080 safely using
+ * or Floyd–Steinberg dithering. Supports grids up to 300 × 300 safely using
  * flat typed arrays and adaptive sub-sampling.
  */
 export function imageToMoonGrid(
@@ -289,7 +289,7 @@ export function imageToMoonGrid(
   const invert = settings.invert;
 
   if (sub === 1) {
-    // Fast 1:1 typed-array pass for ultra-dense grids up to 1080 × 1080
+    // Fast 1:1 typed-array pass for ultra-dense grids up to 300 × 300
     for (let i = 0; i < totalCells; i++) {
       const idx = i * 4;
       const rawLum =
@@ -608,8 +608,8 @@ const spriteCache = new Map<string, Map<MoonGlyph, HTMLCanvasElement>>();
 
 /**
  * Returns a cached map of pre-rendered moon emoji sprites at the requested tile
- * size so large grids (up to 1080 × 1080) blit smoothly via drawImage instead
- * of calling fillText a million times.
+ * size so large grids (up to 300 × 300) blit smoothly via drawImage instead
+ * of calling fillText tens of thousands of times.
  */
 export function getMoonSpriteAtlas(tileSize: number): Map<MoonGlyph, HTMLCanvasElement> {
   const clamped = Math.max(4, Math.min(72, Math.round(tileSize)));
@@ -742,7 +742,7 @@ export function renderMoonGridPreviewCanvas(
 /**
  * Renders the moon emoji grid onto a high-resolution PNG card for downloading
  * and sharing. Automatically caps dimensions to stay safely within browser
- * canvas limits even for 1080 × 1080 grids.
+ * canvas limits even for 300 × 300 grids.
  */
 export function exportGridToPng(
   grid: MoonGrid,
