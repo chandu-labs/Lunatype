@@ -35,6 +35,8 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
     alt: 'Minimalist high-contrast photograph of a sitting black cat with bright eyes on a pale background',
     settings: {
       cols: 16,
+      rows: 16,
+      lockAspect: true,
       mode: 'directional',
       palette: 'full',
       brightness: 0,
@@ -54,6 +56,8 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
     alt: 'High-contrast monochrome studio portrait of a barn owl on a dark background',
     settings: {
       cols: 20,
+      rows: 20,
+      lockAspect: true,
       mode: 'directional',
       palette: 'full',
       brightness: -4,
@@ -73,6 +77,8 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
     alt: 'Monochrome vintage space helmet with a bright crescent reflection on the dark visor',
     settings: {
       cols: 18,
+      rows: 18,
+      lockAspect: true,
       mode: 'directional',
       palette: 'full',
       brightness: 2,
@@ -92,6 +98,8 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
     alt: 'High-contrast symmetrical dark crescent moon moth on a clean alabaster backdrop',
     settings: {
       cols: 20,
+      rows: 20,
+      lockAspect: true,
       mode: 'directional',
       palette: 'full',
       brightness: -6,

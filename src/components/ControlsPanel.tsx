@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { RotateCcw, Upload } from 'lucide-react';
+import { Link2, RotateCcw, Unlink2, Upload } from 'lucide-react';
 import {
   ConversionSettings,
   FitMode,
+  MAX_GRID_DIM,
+  MIN_GRID_DIM,
   MatchMode,
   PalettePreset,
+  clampGridDim,
 } from '../lib/moonEngine';
 
 interface ControlsPanelProps {
@@ -16,6 +19,7 @@ interface ControlsPanelProps {
   sourcePreviewUrl: string | null;
   sourceName: string;
   isClassicPreset: boolean;
+  computedRows: number;
   onRestoreAutoFromImage: () => void;
 }
 
@@ -40,6 +44,7 @@ export function ControlsPanel({
   sourcePreviewUrl,
   sourceName,
   isClassicPreset,
+  computedRows,
   onRestoreAutoFromImage,
 }: ControlsPanelProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -178,16 +183,62 @@ export function ControlsPanel({
 
       {/* Sliders */}
       <div className={`space-y-4 p-5 ${isClassicPreset ? 'opacity-50' : ''}`}>
-        <SliderField
-          id="ctrl-cols"
-          label="Columns"
-          value={settings.cols}
-          min={6}
-          max={44}
-          step={1}
-          display={`${settings.cols}`}
-          onChange={(v) => onChange({ cols: v })}
-        />
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#9BA3B4]">
+              Grid size (max {MAX_GRID_DIM})
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  lockAspect: !settings.lockAspect,
+                  rows: settings.lockAspect ? computedRows : settings.rows,
+                })
+              }
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                settings.lockAspect
+                  ? 'border-[#F5E6A3]/40 bg-[#F5E6A3]/10 text-[#F5E6A3]'
+                  : 'border-[#262B38] bg-[#0B0D12] text-[#9BA3B4] hover:text-[#ECEAE2]'
+              }`}
+            >
+              {settings.lockAspect ? (
+                <>
+                  <Link2 className="h-3 w-3" aria-hidden="true" />
+                  Ratio locked
+                </>
+              ) : (
+                <>
+                  <Unlink2 className="h-3 w-3" aria-hidden="true" />
+                  Free ratio
+                </>
+              )}
+            </button>
+          </div>
+
+          <DimensionField
+            id="ctrl-cols"
+            label="Columns"
+            value={settings.cols}
+            min={MIN_GRID_DIM}
+            max={MAX_GRID_DIM}
+            onChange={(v) => onChange({ cols: clampGridDim(v) })}
+          />
+
+          <DimensionField
+            id="ctrl-rows"
+            label="Rows"
+            value={settings.lockAspect ? computedRows : settings.rows}
+            min={MIN_GRID_DIM}
+            max={MAX_GRID_DIM}
+            onChange={(v) =>
+              onChange({
+                lockAspect: false,
+                rows: clampGridDim(v),
+              })
+            }
+          />
+        </div>
 
         <SliderField
           id="ctrl-brightness"
@@ -375,6 +426,63 @@ function SliderField({
         min={min}
         max={max}
         step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="lunar-slider"
+      />
+    </div>
+  );
+}
+
+interface DimensionFieldProps {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}
+
+function DimensionField({
+  id,
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: DimensionFieldProps) {
+  const handleNumberInput = (raw: string) => {
+    if (raw === '') return;
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) {
+      onChange(parsed);
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <label htmlFor={id} className="font-medium text-[#ECEAE2]">
+          {label}
+        </label>
+        <input
+          id={`${id}-num`}
+          type="number"
+          min={min}
+          max={max}
+          step={1}
+          value={value}
+          aria-label={`${label} count`}
+          onChange={(e) => handleNumberInput(e.target.value)}
+          className="w-20 rounded-md border border-[#262B38] bg-[#0B0D12] px-2 py-1 text-right font-mono text-xs tabular-nums text-[#F5E6A3] outline-none focus-visible:border-[#F5E6A3]"
+        />
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="lunar-slider"

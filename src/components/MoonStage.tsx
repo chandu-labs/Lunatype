@@ -10,13 +10,16 @@ import {
   Undo2,
 } from 'lucide-react';
 import {
+  DOM_GRID_CELL_LIMIT,
   MOON_DESCRIPTORS,
   MoonGlyph,
   MoonGrid,
   OutputFormat,
   StageBackdrop,
+  TEXT_PREVIEW_CELL_LIMIT,
   formatGridText,
   getStageBackdropHex,
+  renderMoonGridPreviewCanvas,
 } from '../lib/moonEngine';
 
 export type StageMode = 'art' | 'compare' | 'paint';
@@ -43,6 +46,7 @@ interface MoonStageProps {
   onDownloadTxt: () => void;
   onCopyText: () => void;
   copied: boolean;
+  isRendering?: boolean;
 }
 
 const BACKDROP_OPTIONS: { id: StageBackdrop; label: string }[] = [
@@ -74,19 +78,27 @@ export function MoonStage({
   onDownloadTxt,
   onCopyText,
   copied,
+  isRendering = false,
 }: MoonStageProps) {
   const [splitPos, setSplitPos] = useState(50);
   const [isPainting, setIsPainting] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<{ r: number; c: number; g: MoonGlyph } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const compareRef = useRef<HTMLDivElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const isDraggingSplit = useRef(false);
 
   const rows = grid.length;
   const cols = grid[0]?.length ?? 1;
   const totalGlyphs = rows * cols;
-  const rawText = formatGridText(grid, outputFormat);
-  const charCount = rawText.length;
+  const useCanvasRenderer = totalGlyphs > DOM_GRID_CELL_LIMIT;
+  const isTextPreviewCapped = totalGlyphs > TEXT_PREVIEW_CELL_LIMIT;
+  const approxChars =
+    outputFormat === 'flat'
+      ? totalGlyphs * 2
+      : totalGlyphs * 2 + Math.max(0, rows - 1);
+  const rawText = isTextPreviewCapped ? '' : formatGridText(grid, outputFormat);
+  const charCount = isTextPreviewCapped ? approxChars : rawText.length;
   const platformNote =
     charCount <= 280
       ? 'Fits X, SMS, Discord'
@@ -102,6 +114,13 @@ export function MoonStage({
     window.addEventListener('pointerup', handlePointerUp);
     return () => window.removeEventListener('pointerup', handlePointerUp);
   }, []);
+
+  useEffect(() => {
+    if (!useCanvasRenderer) return;
+    const canvas = previewCanvasRef.current;
+    if (!canvas) return;
+    renderMoonGridPreviewCanvas(canvas, grid, backdrop, 720);
+  }, [useCanvasRenderer, grid, backdrop, stageMode]);
 
   const updateSplitFromClientX = (clientX: number) => {
     const el = compareRef.current;
@@ -168,8 +187,14 @@ export function MoonStage({
             type="button"
             role="tab"
             aria-selected={stageMode === 'paint'}
+            disabled={useCanvasRenderer}
+            title={
+              useCanvasRenderer
+                ? `Paint mode supports grids up to ${DOM_GRID_CELL_LIMIT.toLocaleString()} cells`
+                : 'Paint individual moon cells'
+            }
             onClick={() => onStageModeChange('paint')}
-            className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+            className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               stageMode === 'paint'
                 ? 'bg-[#262B38] text-[#F5E6A3]'
                 : 'text-[#9BA3B4] hover:text-[#ECEAE2]'
@@ -249,7 +274,7 @@ export function MoonStage({
       </div>
 
       {/* Paint Brush Strip */}
-      {stageMode === 'paint' && (
+      {stageMode === 'paint' && !useCanvasRenderer && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#262B38] bg-[#13161E] px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-xs font-medium text-[#9BA3B4]">Brush</span>
@@ -315,26 +340,34 @@ export function MoonStage({
               }
             }}
           >
-            {/* Base Moon Grid */}
-            <div
-              className="font-emoji grid leading-none"
-              style={{
-                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                fontSize: cellFontClamp,
-              }}
-            >
-              {grid.flatMap((row, r) =>
-                row.map((glyph, c) => (
-                  <span
-                    key={`${r}-${c}`}
-                    className="flex aspect-square items-center justify-center select-none"
-                    style={{ width: '1.12em', height: '1.12em' }}
-                  >
-                    {glyph}
-                  </span>
-                ))
-              )}
-            </div>
+            {/* Base Moon Grid (canvas for large grids, DOM for crisp small grids) */}
+            {useCanvasRenderer ? (
+              <canvas
+                ref={previewCanvasRef}
+                aria-label={`Moon emoji art preview for ${sourceLabel}`}
+                className="block max-w-full rounded-sm"
+              />
+            ) : (
+              <div
+                className="font-emoji grid leading-none"
+                style={{
+                  gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                  fontSize: cellFontClamp,
+                }}
+              >
+                {grid.flatMap((row, r) =>
+                  row.map((glyph, c) => (
+                    <span
+                      key={`${r}-${c}`}
+                      className="flex aspect-square items-center justify-center select-none"
+                      style={{ width: '1.12em', height: '1.12em' }}
+                    >
+                      {glyph}
+                    </span>
+                  ))
+                )}
+              </div>
+            )}
 
             {/* Clipped Original Photo Overlay */}
             <div
@@ -368,6 +401,16 @@ export function MoonStage({
               onChange={(e) => setSplitPos(Number(e.target.value))}
               aria-label="Compare original image and moon emoji art"
               className="sr-only"
+            />
+          </div>
+        ) : useCanvasRenderer ? (
+          <div className="flex max-w-full items-center justify-center overflow-auto">
+            <canvas
+              ref={previewCanvasRef}
+              aria-label={`Moon emoji art preview for ${sourceLabel}`}
+              className={`block max-w-full rounded-sm transition-opacity ${
+                isRendering ? 'opacity-65' : 'opacity-100'
+              }`}
             />
           </div>
         ) : (
@@ -470,11 +513,13 @@ export function MoonStage({
             {cols} × {rows} grid
           </span>
           <span aria-hidden="true">·</span>
-          <span>{totalGlyphs} moons</span>
+          <span>{totalGlyphs.toLocaleString()} moons</span>
           <span aria-hidden="true">·</span>
-          <span>{charCount} chars</span>
+          <span>{charCount.toLocaleString()} chars</span>
           <span aria-hidden="true">·</span>
-          <span className="font-sans">{platformNote}</span>
+          <span className="font-sans">
+            {isRendering ? 'Rendering…' : platformNote}
+          </span>
         </div>
         {hasManualEdits && (
           <span className="text-[#F5E6A3]">Manual paint edits applied</span>
@@ -497,14 +542,20 @@ export function MoonStage({
             {copied ? 'Copied' : 'Copy text'}
           </button>
         </div>
-        <textarea
-          readOnly
-          value={rawText}
-          rows={outputFormat === 'flat' ? 2 : Math.min(4, rows)}
-          aria-label="Generated moon emoji text output"
-          onFocus={(e) => e.currentTarget.select()}
-          className="font-emoji w-full resize-none bg-transparent text-xs leading-relaxed text-[#ECEAE2]/90 outline-none select-all"
-        />
+        {isTextPreviewCapped ? (
+          <p className="py-1 text-xs text-[#9BA3B4]">
+            Preview hidden for grids over {TEXT_PREVIEW_CELL_LIMIT.toLocaleString()} cells to keep the browser fast. Use <span className="text-[#ECEAE2]">Copy Emoji Art</span>, <span className="text-[#ECEAE2]">TXT</span>, or <span className="text-[#ECEAE2]">PNG</span> to get the full {cols} × {rows} output.
+          </p>
+        ) : (
+          <textarea
+            readOnly
+            value={rawText}
+            rows={outputFormat === 'flat' ? 2 : Math.min(4, rows)}
+            aria-label="Generated moon emoji text output"
+            onFocus={(e) => e.currentTarget.select()}
+            className="font-emoji w-full resize-none bg-transparent text-xs leading-relaxed text-[#ECEAE2]/90 outline-none select-all"
+          />
+        )}
       </div>
     </div>
   );

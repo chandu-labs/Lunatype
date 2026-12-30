@@ -12,6 +12,7 @@ import {
   SamplePreset,
 } from './data/samples';
 import {
+  DOM_GRID_CELL_LIMIT,
   ConversionSettings,
   DEFAULT_SETTINGS,
   MoonGlyph,
@@ -19,6 +20,7 @@ import {
   OutputFormat,
   StageBackdrop,
   cloneGrid,
+  computeRows,
   exportGridToPng,
   formatGridText,
   imageToMoonGrid,
@@ -56,6 +58,7 @@ export default function App() {
   const [undoStack, setUndoStack] = useState<MoonGrid[]>([]);
   const [imageVersion, setImageVersion] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isRendering, setIsRendering] = useState(false);
 
   // Load current image URL into an HTMLImageElement for fast synchronous re-conversion
   useEffect(() => {
@@ -95,14 +98,49 @@ export default function App() {
     };
   }, []);
 
-  // Recompute emoji grid whenever image or settings change
+  // Compute effective row count immediately for responsive controls
+  const computedRows = useMemo(() => {
+    if (isClassicPreset) return CLASSIC_CAT_GRID.length;
+    if (!settings.lockAspect) return settings.rows;
+    const img = loadedImageRef.current;
+    if (!img || imageVersion === 0) return settings.cols;
+    return computeRows(img.naturalWidth, img.naturalHeight, settings.cols, settings.fit);
+  }, [isClassicPreset, settings.lockAspect, settings.rows, settings.cols, settings.fit, imageVersion]);
+
+  // Exit Paint mode automatically if grid grows past the DOM cell limit
+  useEffect(() => {
+    if (settings.cols * computedRows > DOM_GRID_CELL_LIMIT && stageMode === 'paint') {
+      setStageMode('art');
+    }
+  }, [settings.cols, computedRows, stageMode]);
+
+  // Recompute emoji grid whenever image or settings change (debounced for very large grids)
   useEffect(() => {
     const img = loadedImageRef.current;
     if (!img || imageVersion === 0) return;
 
-    const result = imageToMoonGrid(img, settings);
-    setAutoGrid(result.grid);
-    setPreviewDataUrl(result.previewDataUrl);
+    const estimatedRows = settings.lockAspect
+      ? computeRows(img.naturalWidth, img.naturalHeight, settings.cols, settings.fit)
+      : settings.rows;
+    const estimatedCells = settings.cols * estimatedRows;
+
+    if (estimatedCells <= 15000) {
+      const result = imageToMoonGrid(img, settings);
+      setAutoGrid(result.grid);
+      setPreviewDataUrl(result.previewDataUrl);
+      setIsRendering(false);
+      return;
+    }
+
+    setIsRendering(true);
+    const timer = window.setTimeout(() => {
+      const result = imageToMoonGrid(img, settings);
+      setAutoGrid(result.grid);
+      setPreviewDataUrl(result.previewDataUrl);
+      setIsRendering(false);
+    }, 150);
+
+    return () => window.clearTimeout(timer);
   }, [settings, imageVersion]);
 
   const activeGrid = useMemo(() => {
@@ -349,6 +387,7 @@ export default function App() {
               onDownloadTxt={handleDownloadTxt}
               onCopyText={handleCopyText}
               copied={copied}
+              isRendering={isRendering}
             />
 
             <ControlsPanel
@@ -360,6 +399,7 @@ export default function App() {
               sourcePreviewUrl={isClassicPreset ? null : sourceUrl}
               sourceName={sourceName}
               isClassicPreset={isClassicPreset}
+              computedRows={computedRows}
               onRestoreAutoFromImage={() => {
                 setIsClassicPreset(false);
                 setManualGrid(null);
