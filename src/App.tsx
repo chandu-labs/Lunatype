@@ -58,7 +58,14 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    try {
+      const parsed = new URL(sourceUrl, window.location.href);
+      if (parsed.origin !== window.location.origin && /^https?:$/.test(parsed.protocol)) {
+        img.crossOrigin = 'anonymous';
+      }
+    } catch {
+      // Relative or blob URL — leave crossOrigin unset
+    }
     img.onload = () => {
       if (cancelled) return;
       loadedImageRef.current = img;
