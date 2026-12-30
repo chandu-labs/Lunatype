@@ -25,7 +25,7 @@ import {
 } from './lib/moonEngine';
 
 // Replace with your public GitHub repository URL
-const SOURCE_CODE_URL = 'https://github.com/your-username/your-repo';
+const SOURCE_CODE_URL = 'https://github.com/chandu-labs/Lunatype';
 
 const INITIAL_SAMPLE = SAMPLE_PRESETS[0];
 
