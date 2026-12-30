@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Code2 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { MoonStage, StageMode } from './components/MoonStage';
 import { ControlsPanel } from './components/ControlsPanel';
@@ -456,6 +457,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <Analytics />
     </div>
   );
 }
